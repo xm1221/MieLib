@@ -1,5 +1,6 @@
 package cn.xm1221.MieLib.networking.handler
 
+import cn.xm1221.MieLib.client.render.ClientRenderStore
 import dev.architectury.networking.NetworkManager.PacketContext
 import cn.xm1221.MieLib.config.MielibServerConfig
 import cn.xm1221.MieLib.networking.msg.*
@@ -9,7 +10,20 @@ fun MielibMessageS2C.applyOnClient(ctx: PacketContext) = ctx.queue {
         is MsgSyncConfigS2C -> {
             MielibServerConfig.onSyncConfig(serverConfig)
         }
-
-        // add more client-side message handlers here
+        is MsgRenderAddS2C -> {
+            ClientRenderStore.addEntries(entries)
+        }
+        is MsgRenderRemoveS2C -> {
+            ClientRenderStore.removeEntries(ids)
+        }
+        is MsgRenderFullSyncS2C -> {
+            ClientRenderStore.replaceAll(dimension, entries)
+        }
+        is MsgVistaSceneS2C -> {
+            ClientRenderStore.putVista(scene)
+        }
+        is MsgRemoteWindowSnapshotS2C -> {
+            ClientRenderStore.putRemoteSnapshot(snapshot)
+        }
     }
 }

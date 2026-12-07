@@ -46,8 +46,9 @@
 3. **库的姿态**：优先稳定、可预期的 API；破坏性改动要在 CHANGELOG 的 `Changed` / `Removed` 写清楚，并尽量给迁移一句说明。
 4. **不要引入第二个 `executeInner` WrapMethod**。全进程只允许 `CastingVMMixin` 那一处；扩展只能 `CastingVMHook.register`。
 5. **本地 Claude Code 优先** 改本仓库；不要擅自改用 Cursor Cloud Agent，除非维护者明确要求。
-6. **范围克制**：一次任务只改相关文件。脚手架大翻、升 MC 版本、加新内容模组功能，需单独授权。
-7. **密钥与发布**：不提交 token；CurseForge / Modrinth id 空着就别瞎填或假发版。
+6. **Antigravity 默认 Agent 与 Built-in 子代理（防 4× 配额消耗）**：遵循 `google-antigravity/antigravity-cli#1890` 规避方案——禁止使用 `--agent`、`.agents/agents/*`、插件自定义 `agents/*.md` 或 `define_subagent`（会被按 4 倍额度计费）；所有规则与工作流统一放在 `AGENT.md` / `AGENTS.md` / `skills/*/SKILL.md`，小任务由默认主 Agent 直接完成，确需并发或隔离时仅允许调用内置子代理（`research` / `self`）。
+7. **范围克制**：一次任务只改相关文件。脚手架大翻、升 MC 版本、加新内容模组功能，需单独授权。
+8. **密钥与发布**：不提交 token；CurseForge / Modrinth id 空着就别瞎填或假发版。
 
 ---
 
@@ -150,5 +151,13 @@
 - **当前只包裹静态入口**：只 wrap `IotaType.getDisplay` / `IotaType.getDisplayWithMaxWidth` / `IotaType.getColor`，不再对抽象 `display(Tag)` 下手。
 - **避免递归**：在 hook/worker 内不要再调用上述被 wrap 的公开 `IotaType` 方法，否则会回到 hook 造成递归。
 - **服务端反序列化统一走**：确需反序列化时，仅在服务端通过 `MieIotas.tryDeserialize(...)` 处理。
+
+---
+
+## 12. 客户端施法 GUI / 渲染 / 回包钩子
+
+- **`SpellcastingGuiAccess`**（`client/SpellcastingGuiAccess.kt` + `GuiSpellcastingMixin` + `GuiSpellcasting.mielib()`）：全进程唯一的 `GuiSpellcasting` 会话封装；覆盖 `hexSize` / `coordsOffset`、开关 `tick`、拦截/回调 `MsgNewSpellPatternC2S`、`keepOpenOnStackClear`、`clearPatterns`、`clearStackDisplay`、`cancelStroke`，并暴露只读 `handOpenedWith` / `patterns` / `cachedStack` / `isStrokeActive` / `isDrawing` / `wipPattern`。
+- **`SpellcastingClientEvents`**（`registry/SpellcastingClientEvents.kt` + `MsgNewSpellPatternS2CMixin`）：集中派发 `MsgNewSpellPatternS2C` 的 `PRE` / `POST` 客户端线程回调，以及 `GuiSpellcasting.recvServerUpdate` 完成后的 `Gui` 回调，避免多个附属重复 mixin。
+- **`DrawPatternWorker.DrawPatternContext`**（`worker/DrawPatternWorker.kt` + `DrawPatternHook`）：向图案描边 worker 传递 `gui` / `index` / `pattern` / `isWip` / `seed`，默认转发至 `seed` 重载保持向后兼容。
 
 有疑问时先停下来问维护者，不要猜测着扩大范围。

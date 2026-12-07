@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.Screen
 object MielibClient {
     fun init() {
         MielibClientConfig.init()
+        cn.xm1221.MieLib.client.render.MieWorldRenderer.init()
     }
 
     fun getConfigScreen(parent: Screen): Screen {

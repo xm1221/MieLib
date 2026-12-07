@@ -15,6 +15,7 @@
 2. **Scope Restraint**: Only touch files relevant to the task. Do not hardcode addon-specific spells into MieLib, do not add fake CurseForge/Modrinth IDs, and never commit secrets, tokens, or build outputs.
 3. **Changelog & Deps**: Record user-visible or addon-observable API/behavior changes in `CHANGELOG.md` (Keep a Changelog). Put new dependencies in `gradle/libs.versions.toml`.
 4. **HexCLI Skill**: Use the `hexcasting-hexcli` skill (`.agents/skills/hexcasting-hexcli/SKILL.md`, mirrored from `skills/hexcasting/SKILL.md`) when writing, running, or debugging Hex spells via HexCLI (`-Dmielib.hexcli=true`, soft-depends on `hexParse`).
+5. **Default Agent & Built-in Subagents Only (Quota Guard)**: Per `google-antigravity/antigravity-cli#1890`, never use `--agent`, `.agents/agents/*`, plugin `agents/*.md`, or `define_subagent` (billed at 4× quota). Keep instructions in `AGENT.md` / `AGENTS.md` / `skills/*/SKILL.md` and run in the default agent (or built-in `research` / `self` subagents only when genuinely needed).
 
 ## Core Hook Contracts
 
