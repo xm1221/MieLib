@@ -3,7 +3,7 @@
 `tools/pattern-studio/` 是 MieLib 仓库自带的**本地开发辅助工具**（Python 标准库后端 + 浏览器六边形画板），用于简化 Hex Casting（咒法学）附属模组新增、浏览与修改图案时的繁琐手工流程。
 
 - 仅用于本地开发辅助，**不会打包进任何 mod jar**，也不改动 Gradle 构建。
-- 本机仓库路径保存在 `tools/pattern-studio/.env`（已被 `.gitignore` 中的 `*.env` 忽略，**不会提交到 Git**），仓库仅提供通用模板 [`tools/pattern-studio/.env.example`](../tools/pattern-studio/.env.example)。
+- 本机仓库列表默认保存在 **系统环境变量 `PATTERN_STUDIO_REPOS`**（Windows 下自动读写当前用户环境变量，仓库目录下不留任何本机文件）；如需单独文件也可使用 `PATTERN_STUDIO_ENV` 指向外部 `.env` 文件或 `--env` 参数，仓库内仅保留通用模板 [`tools/pattern-studio/.env.example`](../tools/pattern-studio/.env.example)。
 
 ---
 
@@ -45,17 +45,13 @@
 
 要求：Python 3.10+（零第三方依赖）。
 
-1. （可选）先从模板复制一份本机 `.env`，或直接启动后在页面 **「📁 仓库管理」** 中通过按钮添加：
-
-```powershell
-copy tools\pattern-studio\.env.example tools\pattern-studio\.env
-```
-
-2. 启动本地服务器（仅允许绑定 `127.0.0.1` / `localhost`，默认端口 `8765` 并自动打开浏览器）：
+1. 直接启动本地服务器（仅允许绑定 `127.0.0.1` / `localhost`，默认端口 `8765` 并自动打开浏览器）：
 
 ```powershell
 python tools/pattern-studio/server.py
 ```
+
+2. 首次使用在页面 **「📁 仓库管理」** 中通过 **「浏览选择文件夹...」** 添加附属仓库，工具会自动写入当前用户环境变量 `PATTERN_STUDIO_REPOS`（也可以手动提前设置该环境变量，用 `;` 分隔多个仓库路径，或通过 `--env <path>` / `PATTERN_STUDIO_ENV` 指定独立的 `.env` 文件）。
 
 常用参数：
 - `--port 8765`：指定端口（设为 `0` 可随机分配空闲端口）

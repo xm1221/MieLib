@@ -20,7 +20,7 @@ STUDIO_DIR = Path(__file__).resolve().parent
 if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
-from core.env_config import DEFAULT_ENV_PATH, load_repo_paths, save_repo_paths
+from core.env_config import DEFAULT_ENV_PATH, load_repo_paths, save_repo_paths, storage_description
 from core.hexmath import random_pattern
 from core.planner import apply_plan, build_plan
 from core.profiles import RepoProfile, discover_nearby_repos, inspect_repo, load_profiles
@@ -56,10 +56,12 @@ class StudioState:
         self.forbidden_sigs: set[str] = set()
         self.forbidden_shapes: set[tuple] = set()
         self._watched_mtimes: dict[Path, int] = {}
+        self._watched_env_repos: list[str] = []
         self.reload()
 
     def reload(self) -> None:
         self.repo_paths = load_repo_paths(self.env_path)
+        self._watched_env_repos = list(self.repo_paths)
         self.profiles = load_profiles(self.repo_paths)
         self.patterns = scan_all(self.profiles)
         self.serialized_patterns = serialize_patterns(self.patterns)
@@ -78,8 +80,11 @@ class StudioState:
         self._watched_mtimes = watched
 
     def ensure_fresh(self) -> None:
-        """Reload only if .env or any watched source/lang/tag file changed on disk."""
+        """Reload if env config or any watched source/lang/tag file changed."""
         if not self._watched_mtimes:
+            self.reload()
+            return
+        if load_repo_paths(self.env_path) != self._watched_env_repos:
             self.reload()
             return
         for p, old_ns in self._watched_mtimes.items():
@@ -168,7 +173,7 @@ def make_handler(state: StudioState):
 
         def _snapshot_payload(self) -> dict:
             return {
-                "envPath": str(state.env_path),
+                "envPath": storage_description(state.env_path),
                 "repos": state.repo_paths,
                 "profiles": [p.to_dict() for p in state.profiles],
                 "count": len(state.serialized_patterns),
@@ -196,7 +201,7 @@ def make_handler(state: StudioState):
                     self._send_json(
                         HTTPStatus.OK,
                         {
-                            "envPath": str(state.env_path),
+                            "envPath": storage_description(state.env_path),
                             "repos": state.repo_paths,
                             "profiles": [p.to_dict() for p in state.profiles],
                         },
@@ -374,7 +379,7 @@ def main(argv: list[str] | None = None) -> int:
     httpd = ThreadingHTTPServer((args.host, args.port), make_handler(state))
     url = f"http://{args.host}:{httpd.server_port}"
     print(f"MieLib Pattern Studio listening on {url}")
-    print(f"Loaded {len(state.profiles)} repo(s), {len(state.patterns)} pattern(s) from {state.env_path}")
+    print(f"Loaded {len(state.profiles)} repo(s), {len(state.patterns)} pattern(s) from {storage_description(state.env_path)}")
 
     if not args.no_browser:
         threading.Timer(0.4, lambda: webbrowser.open(url)).start()

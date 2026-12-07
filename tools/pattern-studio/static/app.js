@@ -1268,7 +1268,7 @@ els.btnAddRepo.addEventListener("click", async () => {
     els.inpRepoPath.value = "";
     els.btnAddRepo.disabled = true;
     els.repoProbeResult.className = "probe-result ok";
-    els.repoProbeResult.textContent = `✓ 已加入并写入 .env`;
+    els.repoProbeResult.textContent = `✓ 已加入并保存`;
     applySnapshot(snap);
     refreshNearbyRepos();
   } catch (err) {
