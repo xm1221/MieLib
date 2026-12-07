@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MieLib Pattern Studio</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <strong class="brand">Pattern Studio</strong>
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" data-view="editor">＋ 新建 / 编辑图案</button>
+        <button type="button" class="nav-tab" data-view="library">📚 已有图案库 <span id="tabLibCount" class="pill">0</span></button>
+        <button type="button" class="nav-tab" data-view="repos">📁 仓库管理 <span id="tabRepoCount" class="pill">0</span></button>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <span id="scanStats" class="muted">加载中...</span>
+      <button id="btnRescan" type="button" title="重新扫描磁盘文件">↻ 刷新</button>
+    </div>
+  </header>
+
+  <!-- View 1: Editor (Create & Edit) -->
+  <section id="viewEditor" class="view active">
+    <main class="workspace">
+      <!-- Left pane: Hex Canvas -->
+      <section class="pane pane-left">
+        <div class="toolbar">
+          <button id="btnClear" type="button">清空</button>
+          <button id="btnUndo" type="button">撤销</button>
+          <button id="btnRotate" type="button" title="顺时针旋转 60°">旋转 60°</button>
+          <span class="sep"></span>
+          <label class="inline-label">边数
+            <input id="randSegments" type="number" min="2" max="24" value="6" />
+          </label>
+          <button id="btnRandom" type="button" class="accent-btn">🎲 随机挑一个</button>
+        </div>
+
+        <div id="canvasWrap" class="canvas-wrap">
+          <canvas id="PatternCanvas"></canvas>
+          <canvas id="OverlayCanvas"></canvas>
+          <div class="canvas-hint">左键拖拽连点绘制 · 滚轮移动网格 · 绿圈代表起点</div>
+          <label class="canvas-zappy">
+            <input id="chkZappy" type="checkbox" /> 电流效果
+          </label>
+        </div>
+
+        <div class="sig-row">
+          <label>起始方向
+            <select id="selDir">
+              <option value="NORTH_EAST">NORTH_EAST (右上)</option>
+              <option value="EAST" selected>EAST (正右)</option>
+              <option value="SOUTH_EAST">SOUTH_EAST (右下)</option>
+              <option value="SOUTH_WEST">SOUTH_WEST (左下)</option>
+              <option value="WEST">WEST (正左)</option>
+              <option value="NORTH_WEST">NORTH_WEST (左上)</option>
+            </select>
+          </label>
+          <label class="grow">角度签名
+            <div class="input-with-btn">
+              <input id="inpSig" type="text" placeholder="拖拽画板自动生成，或直接输入如 qaqwed" spellcheck="false" autocomplete="off" />
+              <button id="btnCopySig" type="button" title="复制 HexDir + 签名">复制</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="panel conflict-panel">
+          <div class="panel-head">
+            <span>第 0 步 · 冲突检查</span>
+            <span id="conflictBadge" class="badge badge-ok">待绘制</span>
+          </div>
+          <div id="conflictBody" class="conflict-body">
+            <p class="muted">在上方画板画一笔，马上告诉你有没有和已有附属撞图案。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right pane: Simple 3-step form -->
+      <section class="pane pane-right">
+        <div id="modeBanner" class="mode-banner mode-create">
+          <div class="mode-banner-text">
+            <strong id="modeTitle">新建图案模式</strong>
+            <span id="modeSubtitle" class="muted">画好图形 → 填下面 3 步 → 预览确认即可写入</span>
+          </div>
+          <button id="btnCancelEdit" type="button" class="hidden">退出修改，切回新建</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span>第 1 步 · 选择仓库与动作定义</span>
+            <span id="profileSummary" class="muted"></span>
+          </div>
+          <div class="form-grid">
+            <label class="span-2">目标附属仓库
+              <select id="selProject"></select>
+            </label>
+            <label>
+              <span class="label-row">
+                <span>动作 ID（不含 modid）</span>
+                <label id="unlockIdWrap" class="tiny-check hidden">
+                  <input id="chkUnlockId" type="checkbox" /> 允许改 ID
+                </label>
+              </span>
+              <input id="inpId" type="text" placeholder="例如 self/memory_read" spellcheck="false" />
+            </label>
+            <label>Op 类 / 表达式
+              <input id="inpOpExpr" type="text" placeholder="例如 OpMemoryRead() 或 OpMemoryRead" spellcheck="false" />
+            </label>
+            <label class="span-2 inline-check">
+              <input id="chkGreat" type="checkbox" />
+              <span>这是<strong>卓越法术 (Per-World Great Spell)</strong> — 同形视为冲突，并自动维护 ActionTags</span>
+            </label>
+            <div id="tagsHint" class="span-2 hint-text"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span>第 2 步 · 填写名字与手册说明</span>
+            <span class="muted">留空的手册说明不会写入</span>
+          </div>
+          <div id="langFields" class="lang-fields"></div>
+        </div>
+
+        <details class="panel advanced-panel">
+          <summary>高级选项（一般不用改：常量名 / Import / Page Key 模板 / 强写）</summary>
+          <div class="form-grid advanced-grid">
+            <label id="constWrap">Kotlin 常量名
+              <input id="inpConst" type="text" placeholder="自动根据 ID 生成" spellcheck="false" />
+            </label>
+            <label>Op Import（可选）
+              <input id="inpOpImport" type="text" placeholder="例如 cn.xm1221...OpMemoryRead" spellcheck="false" />
+            </label>
+            <label class="span-2">Page Key 模板
+              <input id="inpPageTpl" type="text" placeholder="{modid}.page.{id}" spellcheck="false" />
+            </label>
+            <label class="span-2 inline-check">
+              <input id="chkAllowConflicts" type="checkbox" />
+              <span>强制忽略冲突写入（仅在确定需要复用签名时勾选）</span>
+            </label>
+          </div>
+        </details>
+
+        <div class="action-bar">
+          <span id="readyHint" class="ready-hint"></span>
+          <span class="spacer"></span>
+          <button id="btnPreview" type="button" class="primary">第 3 步 · 预览改动</button>
+          <button id="btnApply" type="button" class="apply" disabled>✓ 确认写入文件</button>
+        </div>
+
+        <div id="statusBox" class="status-box hidden"></div>
+
+        <div class="panel diff-panel">
+          <div class="panel-head">
+            <span>改动预览 (Diff)</span>
+            <span id="diffCount" class="muted"></span>
+          </div>
+          <div id="diffContainer" class="diff-container">
+            <p class="muted">点击“预览改动”查看精准差异；在您点击“确认写入文件”前，不会修改任何磁盘文件。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- View 2: Existing Pattern Browser & Editor -->
+  <section id="viewLibrary" class="view">
+    <div class="library-shell">
+      <div class="library-toolbar panel">
+        <label class="inline-label">仓库
+          <select id="libFilterRepo"></select>
+        </label>
+        <input id="libSearch" type="search" class="grow" placeholder="搜索 ID、中英文名称、签名或 Op（例如 construct / qaaq / 构装）" />
+        <label class="inline-check">
+          <input id="libOnlyGreat" type="checkbox" /> 仅看卓越法术
+        </label>
+        <span id="libStats" class="muted"></span>
+      </div>
+      <div id="libGrid" class="lib-grid"></div>
+    </div>
+  </section>
+
+  <!-- View 3: Foolproof Repository Manager -->
+  <section id="viewRepos" class="view">
+    <div class="repos-shell">
+      <div class="panel">
+        <div class="panel-head">
+          <span>添加附属仓库（选好文件夹就行，自动识别一切配置）</span>
+        </div>
+        <div class="add-repo-row">
+          <button id="btnPickFolder" type="button" class="primary">📂 浏览选择文件夹...</button>
+          <input id="inpRepoPath" type="text" class="grow" placeholder="或者直接粘贴仓库根目录路径，例如 C:\path\to\MyHexAddon" spellcheck="false" />
+          <button id="btnAddRepo" type="button" class="apply" disabled>＋ 加入仓库</button>
+        </div>
+        <div id="repoProbeResult" class="probe-result muted">选好文件夹后会自动检查 modid、注册风格与语言文件。</div>
+      </div>
+
+      <div id="nearbyWrap" class="panel hidden">
+        <div class="panel-head">
+          <span>附近发现的未加入咒法仓库</span>
+          <span class="muted">点一下直接加入</span>
+        </div>
+        <div id="nearbyList" class="nearby-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span>已配置的仓库（保存在 tools/pattern-studio/.env，已被 .gitignore 忽略）</span>
+          <span class="muted">移除仅从本工具列表移出，不会删除硬盘文件</span>
+        </div>
+        <div id="repoCardList" class="repo-card-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
