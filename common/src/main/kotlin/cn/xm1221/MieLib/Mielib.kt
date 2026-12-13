@@ -6,6 +6,7 @@ import org.apache.logging.log4j.Logger
 import cn.xm1221.MieLib.config.MielibServerConfig
 import cn.xm1221.MieLib.hexcli.HexCli
 import cn.xm1221.MieLib.networking.MielibNetworking
+import cn.xm1221.MieLib.render.MieRender
 
 
 object Mielib {
@@ -24,6 +25,7 @@ object Mielib {
 
         )
         MielibNetworking.init()
+        MieRender.init()
         HexCli.init()
     }
 

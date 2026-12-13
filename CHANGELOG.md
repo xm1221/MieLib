@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.4] - 2026-12-13
+
+Minecraft **1.21.1** line. Maven version is `0.0.4+1.21.1`.
+
+### Added
+
+- `SpellcastingGuiAccess`, `SpellcastingClientEvents`, and `DrawPatternWorker.DrawPatternContext` (ported from `main@b67d0f5` and adapted to Hex 0.12's `List<Iota>` stack and `CustomPacketPayload` messaging).
+- `MieRender` world-rendering API (`cn.xm1221.MieLib.render.*` + `client.render.*`, ported from `main@0ee9f6d` and adapted to MC 1.21.1 `BufferBuilder`/`MeshData`/`LevelRenderer` and Hex 0.12 `FrozenPigment` codecs), including `Polyline`, `Polygon`, `Surface`, `Vista`, and parallax `Window` portals with `/mielib render` admin commands and server config limits.
+
 ## [0.0.3.4] - 2026-10-26
 
 Minecraft **1.21.1** line. Maven version is `0.0.3.4+1.21.1`.

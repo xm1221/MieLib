@@ -69,6 +69,50 @@
             "": "HexCLI Remote Port",
             "@Tooltip": "TCP port for the HexCLI remote client (loopback only). 0 picks a free port on every start. The launch argument -Dmielib.hexcli.port=<n> overrides this.",
           },
+          renderMaxTempPerPlayer: {
+            "": "Max Temporary Renders / Player",
+            "@Tooltip": "Maximum number of temporary custom render shapes per player. Oldest ones are evicted when exceeded.",
+          },
+          renderMaxPermanentPerPlayer: {
+            "": "Max Permanent Renders / Player",
+            "@Tooltip": "Maximum number of permanent custom render shapes a single player can keep across all dimensions.",
+          },
+          renderMaxShapeExtent: {
+            "": "Max Render Shape Extent",
+            "@Tooltip": "Maximum bounding-box side length (or diameter) in blocks allowed for a single custom render shape.",
+          },
+          renderMaxAlpha: {
+            "": "Max Render Opacity",
+            "@Tooltip": "Maximum opacity (0..1) clamped on custom render shapes to prevent vision griefing.",
+          },
+          renderMaxDurationSeconds: {
+            "": "Max Temporary Render Duration (s)",
+            "@Tooltip": "Maximum lifetime in seconds for temporary custom render shapes (excluding permanent duration -1).",
+          },
+          renderMaxVistaSide: {
+            "": "Max Vista Capture Side Length",
+            "@Tooltip": "Maximum block side length allowed on any axis when capturing a Vista holographic snapshot.",
+          },
+          renderMaxVistaScenesPerPlayer: {
+            "": "Max Vista Scenes / Player",
+            "@Tooltip": "Maximum number of Vista scenes a single player may store.",
+          },
+          renderMaxVistaScenesTotal: {
+            "": "Max Vista Scenes Total",
+            "@Tooltip": "Maximum total number of Vista scenes stored on the server.",
+          },
+          renderSyncDistance: {
+            "": "Render Sync Distance",
+            "@Tooltip": "Radius in blocks around each player within which custom render shapes are synchronized.",
+          },
+          renderMaxPointsPerShape: {
+            "": "Max Points / Shape",
+            "@Tooltip": "Maximum number of vertices/points allowed in a single Polyline, Surface, or Polygon.",
+          },
+          renderRemoteWindowRadius: {
+            "": "Remote Window Snapshot Radius",
+            "@Tooltip": "Radius in blocks captured for remote/cross-dimension observation windows.",
+          },
         },
       },
     },

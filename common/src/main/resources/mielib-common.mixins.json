@@ -4,8 +4,11 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
+    "GameRendererMixin",
     "GuiSpellcastingMixin",
-    "IotaDisplayMixin"
+    "IotaDisplayMixin",
+    "MinecraftAccessor",
+    "MsgNewSpellPatternS2CMixin"
   ],
   "mixins": [
     "CastingVMMixin"

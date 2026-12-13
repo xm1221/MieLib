@@ -75,12 +75,78 @@ object MielibServerConfig {
         var hexCliPort: Int = 0
             private set
 
+        @Tooltip
+        var renderMaxTempPerPlayer: Int = 256
+            private set
+
+        @Tooltip
+        var renderMaxPermanentPerPlayer: Int = 64
+            private set
+
+        @Tooltip
+        var renderMaxShapeExtent: Double = 64.0
+            private set
+
+        @Tooltip
+        var renderMaxAlpha: Double = 0.8
+            private set
+
+        @Tooltip
+        var renderMaxDurationSeconds: Int = 300
+            private set
+
+        @Tooltip
+        var renderMaxVistaSide: Int = 32
+            private set
+
+        @Tooltip
+        var renderMaxVistaScenesPerPlayer: Int = 16
+            private set
+
+        @Tooltip
+        var renderMaxVistaScenesTotal: Int = 256
+            private set
+
+        @Tooltip
+        var renderSyncDistance: Double = 128.0
+            private set
+
+        @Tooltip
+        var renderMaxPointsPerShape: Int = 512
+            private set
+
+        @Tooltip
+        var renderRemoteWindowRadius: Int = 12
+            private set
+
         fun encode(buf: FriendlyByteBuf) {
             buf.writeInt(dummyServerConfigOption)
+            buf.writeInt(renderMaxTempPerPlayer)
+            buf.writeInt(renderMaxPermanentPerPlayer)
+            buf.writeDouble(renderMaxShapeExtent)
+            buf.writeDouble(renderMaxAlpha)
+            buf.writeInt(renderMaxDurationSeconds)
+            buf.writeInt(renderMaxVistaSide)
+            buf.writeInt(renderMaxVistaScenesPerPlayer)
+            buf.writeInt(renderMaxVistaScenesTotal)
+            buf.writeDouble(renderSyncDistance)
+            buf.writeInt(renderMaxPointsPerShape)
+            buf.writeInt(renderRemoteWindowRadius)
         }
 
         fun decode(buf: FriendlyByteBuf): ServerConfig {
             dummyServerConfigOption = buf.readInt()
+            renderMaxTempPerPlayer = buf.readInt()
+            renderMaxPermanentPerPlayer = buf.readInt()
+            renderMaxShapeExtent = buf.readDouble()
+            renderMaxAlpha = buf.readDouble()
+            renderMaxDurationSeconds = buf.readInt()
+            renderMaxVistaSide = buf.readInt()
+            renderMaxVistaScenesPerPlayer = buf.readInt()
+            renderMaxVistaScenesTotal = buf.readInt()
+            renderSyncDistance = buf.readDouble()
+            renderMaxPointsPerShape = buf.readInt()
+            renderRemoteWindowRadius = buf.readInt()
             return this
         }
     }
