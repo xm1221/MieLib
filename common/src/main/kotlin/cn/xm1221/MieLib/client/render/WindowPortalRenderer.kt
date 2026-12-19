@@ -38,7 +38,7 @@ import kotlin.math.sign
  * 真·视差传送门观察窗渲染器。
  *
  * 支持平面任意多边形轮廓（耳切法三角剖分 + 重心细分）、任意 3D 三角网格及参数曲面网格；
- * 保留目标轴长度与手性以支持缩放与镜像，仅在窗口近似共面时启用斜裁近平面。
+ * 保留目标轴长度以支持视野缩放，仅在窗口近似共面时启用斜裁近平面。
  */
 internal object WindowPortalRenderer {
     private const val MAX_PORTALS_PER_FRAME = 3
@@ -80,13 +80,32 @@ internal object WindowPortalRenderer {
             level: BlockGetter,
             entity: Entity,
             pos: Vec3,
+            virtLook: Vec3,
+            virtUp: Vec3,
             yRot: Float,
             xRot: Float,
             partialTick: Float,
         ) {
-            super.setup(level, entity, false, false, partialTick)
+            val detached = pos.distanceToSqr(entity.getEyePosition(partialTick)) > 0.25
+            super.setup(level, entity, detached, false, partialTick)
             setPosition(pos)
             setRotation(yRot, xRot)
+
+            val left = virtUp.cross(virtLook)
+            if (left.lengthSqr() > 1.0e-8) {
+                val l = left.normalize()
+                val u = virtLook.cross(l).normalize()
+                val f = virtLook.normalize()
+                val basis = Matrix3f(
+                    l.x.toFloat(), l.y.toFloat(), l.z.toFloat(),
+                    u.x.toFloat(), u.y.toFloat(), u.z.toFloat(),
+                    f.x.toFloat(), f.y.toFloat(), f.z.toFloat(),
+                )
+                rotation().setFromNormalized(basis)
+                lookVector.set(f.x.toFloat(), f.y.toFloat(), f.z.toFloat())
+                upVector.set(u.x.toFloat(), u.y.toFloat(), u.z.toFloat())
+                leftVector.set(l.x.toFloat(), l.y.toFloat(), l.z.toFloat())
+            }
         }
     }
 
@@ -189,8 +208,8 @@ internal object WindowPortalRenderer {
 
         val origSorting = RenderSystem.getVertexSorting()
         val origInvView = Matrix3f(RenderSystem.getInverseViewRotationMatrix())
-        val targetW = (origTarget.width / 2).coerceAtLeast(128)
-        val targetH = (origTarget.height / 2).coerceAtLeast(128)
+        val targetW = origTarget.width.coerceAtLeast(1)
+        val targetH = origTarget.height.coerceAtLeast(1)
 
         for ((entry, w) in visible) {
             try {
@@ -275,8 +294,13 @@ internal object WindowPortalRenderer {
                 val virtYaw = Math.toDegrees(atan2(-virtLook.x, virtLook.z)).toFloat()
                 val virtPitch = Math.toDegrees(asin((-virtLook.y).coerceIn(-1.0, 1.0))).toFloat()
                 val portalCam = PortalCamera()
-                portalCam.setupPortal(level, camEntity, virtPos, virtYaw, virtPitch, partialTick)
-                val portalPose = PoseStack().apply { mulPoseMatrix(viewRot) }
+                portalCam.setupPortal(level, camEntity, virtPos, virtLook, virtUp, virtYaw, virtPitch, partialTick)
+                val viewNormal = Matrix3f().set(viewRot)
+                val portalPose = PoseStack().apply {
+                    mulPoseMatrix(viewRot)
+                    last().normal().set(viewNormal)
+                }
+                val invViewRot = Matrix3f(viewNormal).transpose()
 
                 val pair = getOrCreateBufferPair(entry.id, targetW, targetH)
                 val backFbo = pair.back
@@ -299,6 +323,7 @@ internal object WindowPortalRenderer {
                         backFbo.clear(Minecraft.ON_OSX)
                         backFbo.bindWrite(true)
                         RenderSystem.setProjectionMatrix(portalProj, VertexSorting.DISTANCE_TO_ORIGIN)
+                        RenderSystem.setInverseViewRotationMatrix(invViewRot)
                         mc.levelRenderer.prepareCullFrustum(portalPose, virtPos, origProj)
                         mc.levelRenderer.renderLevel(
                             portalPose,

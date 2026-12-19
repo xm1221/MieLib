@@ -39,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Portal window entity & block-entity rendering (`WindowPortalRenderer`): matched offscreen `PortalBufferPair` dimensions to `mainRenderTarget` so `LevelRenderer`'s internal `entityTarget.clear()` + `bindWrite(false)` no longer shifts/scales entities and block entities under a mismatched viewport; synced `PoseStack.last().normal()` and `RenderSystem.setInverseViewRotationMatrix` with the portal view rotation in 1.20.1; and updated `PortalCamera` with distance-based `detached` state (so the player entity is visible through windows) and full 3D roll orientation for billboards.
 - Portal window renderer (`WindowPortalRenderer`): deferred offscreen portal rendering until `ReceivingLevelScreen` closes and the player's spawn chunk is compiled, removed per-frame `LevelRenderer.needsUpdate()` starvation, instantiated a fresh `PortalCamera` per portal (without `thirdPerson` raycasts) to avoid racing with `LevelRenderer.setupRender`'s background chunk update, restored `VertexSorting` and `InverseViewRotationMatrix`, and added finite/non-degenerate basis and matrix guards before `prepareCullFrustum` to prevent infinite loops in `Frustum.offsetToFullyIncludeCameraCube`.
 - `RenderShape.Window.fromTag`: migrated legacy `0.0.4` saved NBT entries missing `mesh`/`planar` tags to a 4-vertex `WindowMesh.Outline` quad with `isPlanar = true` instead of an empty mesh.
 
